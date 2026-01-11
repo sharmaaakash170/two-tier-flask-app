@@ -1,130 +1,219 @@
- 
-# Flask App with MySQL Docker Setup
+# Two-Tier Flask Application with MySQL
 
-This is a simple Flask app that interacts with a MySQL database. The app allows users to submit messages, which are then stored in the database and displayed on the frontend.
+A production-ready **Two-Tier Web Application** built using **Python Flask** and **MySQL**, containerized with **Docker**, orchestrated using **Docker Compose**, and deployable on **Kubernetes** with a **Jenkins CI/CD pipeline**.
 
-## Prerequisites
+This project is ideal for **DevOps, Cloud, and Backend learning**, showcasing real-world practices like containerization, CI/CD, and infrastructure abstraction.
 
-Before you begin, make sure you have the following installed:
+---
 
+## 📌 Table of Contents
+- Overview
+- Architecture
+- Tech Stack
+- Features
+- Prerequisites
+- Project Structure
+- Setup & Installation
+- Running the Application
+- Docker Details
+- Kubernetes Deployment
+- Jenkins CI/CD
+- Database Schema
+- Environment Variables
+- Cleanup
+- Best Practices
+- License
+
+---
+
+## 📖 Overview
+
+This repository demonstrates a **two-tier architecture** where:
+- **Tier 1:** Flask-based web application
+- **Tier 2:** MySQL relational database
+
+The app allows users to submit messages via a web UI which are then stored in a MySQL database.
+
+---
+
+## 🧱 Architecture
+
+```
++-------------+        +----------------+
+|  Flask App  | -----> |  MySQL DB      |
+|  (Docker)   |        |  (Docker)      |
++-------------+        +----------------+
+```
+
+---
+
+## 🛠 Tech Stack
+
+- **Backend:** Python, Flask
+- **Database:** MySQL
+- **Containerization:** Docker
+- **Orchestration:** Docker Compose, Kubernetes
+- **CI/CD:** Jenkins
+- **Infra as Code:** YAML, Dockerfile
+
+---
+
+## ✨ Features
+
+- Flask web application with HTML templates
+- MySQL database integration
+- Docker & Docker Compose support
+- Multi-stage Docker build
+- Kubernetes manifests for deployment
+- Jenkins pipeline for CI/CD automation
+- Clean and modular project structure
+
+---
+
+## ✅ Prerequisites
+
+Ensure you have the following installed:
+- Git
 - Docker
-- Git (optional, for cloning the repository)
+- Docker Compose
+- Kubernetes & kubectl
+- Jenkins
 
-## Setup
+---
 
-1. Clone this repository (if you haven't already):
+## 📂 Project Structure
 
-   ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   ```
+```
+two-tier-flask-app/
+├── app.py
+├── requirements.txt
+├── message.sql
+├── docker-compose.yml
+├── Dockerfile
+├── Dockerfile-multistage
+├── Jenkinsfile
+├── Makefile
+├── templates/
+│   └── index.html
+├── k8s/
+│   ├── deployment.yaml
+│   └── service.yaml
+└── README.md
+```
 
-2. Navigate to the project directory:
+---
 
-   ```bash
-   cd your-repo-name
-   ```
+## 🚀 Setup & Installation
 
-3. Create a `.env` file in the project directory to store your MySQL environment variables:
+### Clone Repository
+```bash
+git clone https://github.com/sharmaaakash170/two-tier-flask-app.git
+cd two-tier-flask-app
+```
 
-   ```bash
-   touch .env
-   ```
+---
 
-4. Open the `.env` file and add your MySQL configuration:
+## 🐳 Run Using Docker Compose
 
-   ```
-   MYSQL_HOST=mysql
-   MYSQL_USER=your_username
-   MYSQL_PASSWORD=your_password
-   MYSQL_DB=your_database
-   ```
+### Step 1: Create `.env` file
+```bash
+MYSQL_HOST=mysql
+MYSQL_USER=admin
+MYSQL_PASSWORD=admin123
+MYSQL_DB=messages_db
+```
 
-## Usage
+### Step 2: Start Containers
+```bash
+docker-compose up --build
+```
 
-1. Start the containers using Docker Compose:
+### Step 3: Access Application
+```
+http://localhost:5000
+```
 
-   ```bash
-   docker-compose up --build
-   ```
+---
 
-2. Access the Flask app in your web browser:
+## 🐋 Docker Details
 
-   - Frontend: http://localhost
-   - Backend: http://localhost:5000
+### Build Image
+```bash
+docker build -t two-tier-flask-app .
+```
 
-3. Create the `messages` table in your MySQL database:
+### Multi-stage Build
+Uses `Dockerfile-multistage` to reduce image size and improve security.
 
-   - Use a MySQL client or tool (e.g., phpMyAdmin) to execute the following SQL commands:
-   
-     ```sql
-     CREATE TABLE messages (
-         id INT AUTO_INCREMENT PRIMARY KEY,
-         message TEXT
-     );
-     ```
+---
 
-4. Interact with the app:
+## ☸ Kubernetes Deployment
 
-   - Visit http://localhost to see the frontend. You can submit new messages using the form.
-   - Visit http://localhost:5000/insert_sql to insert a message directly into the `messages` table via an SQL query.
+```bash
+kubectl apply -f k8s/
+```
 
-## Cleaning Up
+Verify:
+```bash
+kubectl get pods
+kubectl get svc
+```
 
-To stop and remove the Docker containers, press `Ctrl+C` in the terminal where the containers are running, or use the following command:
+---
+
+## 🔁 Jenkins CI/CD
+
+The `Jenkinsfile` performs:
+- Source code checkout
+- Docker image build
+- Image validation
+- Deployment readiness
+
+Integrate with DockerHub or ECR for production pipelines.
+
+---
+
+## 🗄 Database Schema
+
+```sql
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    message TEXT
+);
+```
+
+---
+
+## 🔐 Environment Variables
+
+| Variable | Description |
+|--------|------------|
+| MYSQL_HOST | Database hostname |
+| MYSQL_USER | Database user |
+| MYSQL_PASSWORD | Database password |
+| MYSQL_DB | Database name |
+
+---
+
+## 🧹 Cleanup
 
 ```bash
 docker-compose down
+docker system prune
 ```
 
-## To run this two-tier application using  without docker-compose
+---
 
-- First create a docker image from Dockerfile
-```bash
-docker build -t flaskapp .
-```
+## 📌 Best Practices
 
-- Now, make sure that you have created a network using following command
-```bash
-docker network create twotier
-```
+- Never hardcode secrets
+- Use `.env` and secret managers
+- Use multi-stage builds
+- Add health checks
+- Add unit tests for Flask routes
 
-- Attach both the containers in the same network, so that they can communicate with each other
+---
 
-i) MySQL container 
-```bash
-docker run -d \
-    --name mysql \
-    -v mysql-data:/var/lib/mysql \
-    --network=twotier \
-    -e MYSQL_DATABASE=mydb \
-    -e MYSQL_ROOT_PASSWORD=admin \
-    -p 3306:3306 \
-    mysql:5.7
+## 📜 License
 
-```
-ii) Backend container
-```bash
-docker run -d \
-    --name flaskapp \
-    --network=twotier \
-    -e MYSQL_HOST=mysql \
-    -e MYSQL_USER=root \
-    -e MYSQL_PASSWORD=admin \
-    -e MYSQL_DB=mydb \
-    -p 5000:5000 \
-    flaskapp:latest
-
-```
-
-## Notes
-
-- Make sure to replace placeholders (e.g., `your_username`, `your_password`, `your_database`) with your actual MySQL configuration.
-
-- This is a basic setup for demonstration purposes. In a production environment, you should follow best practices for security and performance.
-
-- Be cautious when executing SQL queries directly. Validate and sanitize user inputs to prevent vulnerabilities like SQL injection.
-
-- If you encounter issues, check Docker logs and error messages for troubleshooting.
-
-```
-
+This project is open-source and free to use for learning and educational purposes.
